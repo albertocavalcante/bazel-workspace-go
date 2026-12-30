@@ -48,8 +48,14 @@ jobs:
       - name: Run tests
         run: go tool -modfile=tools.go.mod gotestsum --format pkgname-and-test-fails --jsonfile test-output.json -- -race -coverprofile=coverage.out ./...
 
+      - name: Check SonarCloud token
+        id: sonar
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: echo "enabled=$(test -n "$SONAR_TOKEN" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - name: SonarCloud Analysis
-        if: matrix.go-version == 'stable'
+        if: matrix.go-version == 'stable' && steps.sonar.outputs.enabled == 'true'
         uses: SonarSource/sonarcloud-github-action@383f7e52eae3ab0510c3cb0e7d9d150bbaeab838 # v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
