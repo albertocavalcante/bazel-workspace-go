@@ -42,11 +42,15 @@ func TestParseIgnore(t *testing.T) {
 	}
 }
 
-func TestParseIgnoreAbsolutePath(t *testing.T) {
-	for _, text := range []string{"gen\n/\n", "gen\r\n/keep\r\n"} {
+func TestParseIgnoreErrors(t *testing.T) {
+	for text, want := range map[string]string{
+		"gen\n/\n":         `line 2: "/" cannot be an absolute path`,
+		"gen\r\n/keep\r\n": `line 2: "/keep" cannot be an absolute path`,
+		"gen\n\na\x00z\n":  `line 3: "a\x00z" has a NUL character`,
+	} {
 		_, err := bazelworkspace.ParseIgnore([]byte(text))
-		if err == nil || !strings.Contains(err.Error(), "line 2") || !strings.Contains(err.Error(), "cannot be an absolute path") {
-			t.Errorf("ParseIgnore(%q): error = %v", text, err)
+		if err == nil || err.Error() != want {
+			t.Errorf("ParseIgnore(%q): error = %v, want %s", text, err, want)
 		}
 	}
 }

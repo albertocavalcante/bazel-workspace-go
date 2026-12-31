@@ -24,7 +24,7 @@ var lineEnds = strings.NewReplacer("\r\n", "\n", "\r", "\n")
 // excludes the whole repository. An entry that leads out of the repository,
 // such as "../gen", excludes nothing.
 //
-// An absolute path is an error, as in Bazel.
+// An absolute path or a NUL character is an error, as in Bazel.
 func ParseIgnore(data []byte) (*Ignore, error) {
 	var prefixes []string
 	number := 0
@@ -32,6 +32,9 @@ func ParseIgnore(data []byte) (*Ignore, error) {
 		number++
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
+		}
+		if strings.ContainsRune(line, 0) {
+			return nil, fmt.Errorf("line %d: %q has a NUL character", number, line)
 		}
 		// A backslash separates directories only on Windows.
 		slashed := filepath.ToSlash(line)
@@ -48,7 +51,8 @@ func ParseIgnore(data []byte) (*Ignore, error) {
 }
 
 // LoadIgnore reads and parses <repoRoot>/.bazelignore. Without such a file,
-// nothing is ignored. A file that cannot be read or parsed is an error.
+// nothing is ignored. A file that exists for fs but cannot be read or parsed is
+// an error.
 func LoadIgnore(fs FS, repoRoot string) (*Ignore, error) {
 	fs = defaultFS(fs)
 	ignorePath := filepath.Join(repoRoot, ".bazelignore")
