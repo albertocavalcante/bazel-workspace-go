@@ -12,7 +12,7 @@ Extracted and unified from [`albertocavalcante/sky`](https://github.com/albertoc
 ## Features
 
 - **Workspace & package discovery (`locate.go`)**: Thread-safe `Locator` with symlink-confined `os.OpenRoot` lookups, `FindRepoRoot`, `FindPackageDir`, and pluggable `FS` interface for in-memory LSP overlays.
-- **`.bazelignore` (`ignore.go`)**: Parses `<repoRoot>/.bazelignore` and matches repo-relative slash paths against ignored directory prefixes.
+- **`.bazelignore` (`ignore.go`)**: Reads `<repoRoot>/.bazelignore` as Bazel does, including what it rejects, and matches repo-relative slash paths against the ignored directories.
 - **Canonical load labels (`label.go`)**: Strict `IsLabel` / `ParseLabel` supporting `:file`, `//pkg:file`, `@//pkg:file`, `@@//pkg:file`, `@repo//pkg:file`, and `@@repo//pkg:file` with path-traversal protection.
 - **`MODULE.bazel` metadata (`module.go`)**: Static Starlark syntax parsing (no execution) of `MODULE.bazel` and `include()`d segments for `module()`, `bazel_dep()`, `use_extension()`, `use_repo()`, and `use_repo_rule()` bindings, plus `BazelModuleName`.
 - **Load graph (`graph.go`)**: Directed import graph with direct/transitive `Imports`, `Importers`, and deterministic `DetectCycles`.
